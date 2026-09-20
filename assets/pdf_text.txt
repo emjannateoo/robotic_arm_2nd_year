@@ -1,0 +1,1585 @@
+Université Mohammed VI Polytechniques
+Emines-School of Industrial Management
+Conception et réalisation du Bras
+manipulateur
+Projet No.3
+Travailréalisépar :
+AITMI Safae
+ELMAOUKOUR Jannate
+KHARTITE Soulaymane
+Groupe no.7
+Encadré par :
+BABA El Mostafa
+CHERRADI Anas
+LAHNINE Mohammed
+Soutenue le :10-10-2025
+1erRapport
+Chapitre 1
+Introduction
+La robotique de manipulation occupe une place centrale dans l’automatisation des
+tâches de prélèvement, de positionnement et d’assemblage. Dans ce cadre, ce rapport
+présente laconception et la réalisation d’un bras manipulateurdidactique, de-
+puis la modélisation cinématique jusqu’à la préparation de l’alimentation stabilisée et la
+validation par simulation. Les contributions principales sont les suivantes :
+— l’élaboration d’unearchitecture mécanique(schéma cinématique minimal et sur
+SolidWorks), assortie d’une mise en équivalence des sous-ensembles;
+— l’établissement deslois de géométrie directe et inversepermettant de relier les
+positions des liaisons à la pose de l’effecteur;
+— uneétude statiquepour estimer les efforts moteurs en fonction des dimensions et
+des masses;
+— laconception d’une alimentation linéaire stabilisée5–15 V(dimensionnement
+du transformateur, du filtrage et du réseau d’ajustement),simulée sous Proteus
+et routée sous ARES.
+2
+Table des matières
+1 Introduction 2
+2 Conception 5
+2.1 Croquis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+2.2 schéma cinématique . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+2.2.1 Schéma cinématique minimal filaire . . . . . . . . . . . . . . . . . . 5
+2.2.2 Schéma sur SolidWorks . . . . . . . . . . . . . . . . . . . . . . . . . 6
+2.2.3 Explication de La solution : . . . . . . . . . . . . . . . . . . . . . . 7
+2.2.4 Schéma synoptique . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+3 Géométrie directe et inverse du bras manipulateur 9
+3.1 Lois géométriques . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+3.1.1 Géométrie directe . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+3.1.2 Géométrie inverse . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+3.2 Étude statique . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+3.2.1 Application numérique : . . . . . . . . . . . . . . . . . . . . . . . . 20
+3.3 Simulation visuelle : . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+4 PARTIE ELECTRONIQUE : 25
+4.1 Conception d’une Alimentation Stabilisée 5V-15V . . . . . . . . . . . . . . 25
+4.1.1 Introduction et Objectifs . . . . . . . . . . . . . . . . . . . . . . . . 25
+4.1.2 Généralités sur les alimentations stabilisées . . . . . . . . . . . . . . 25
+4.1.3 Fonctions et blocs principaux d’une alimentation stabilisée . . . . . 27
+4.1.4 Dimensionnement des différents composants . . . . . . . . . . . . . 28
+4.1.5 Dimensionnement du condensateur de filtrage . . . . . . . . . . . . 30
+4.1.6 Dimensionnement des résistances de réglageR 1 etR 2 . . . . . . . . 32
+4.2 Dimensionnement du reste des composants . . . . . . . . . . . . . . . . . . 33
+4.2.1 Schéma final choisi . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+4.2.2 Présentation du logiciel Proteus . . . . . . . . . . . . . . . . . . . . 34
+4.2.3 Simulation et routage du circuit imprimé avec Proteus/ARES . . . 37
+4.2.4 Modèle 3D et Schéma de dimensions . . . . . . . . . . . . . . . . . 41
+5 annexes 44
+5.1 Code permettant de déterminerL 1 etL 2 . . . . . . . . . . . . . . . . . . . 44
+5.2 Code de la stimulation visuelle . . . . . . . . . . . . . . . . . . . . . . . . . 45
+3
+Table des figures
+2.1 croquis du bras manipulateur . . . . . . . . . . . . . . . . . . . . . . . . . 5
+2.2 Schéma cinématique filaire en 3D . . . . . . . . . . . . . . . . . . . . . . . 6
+2.3 Schéma cinématique sur SolidWork . . . . . . . . . . . . . . . . . . . . . . 6
+2.4 Vue du schéma cinématique . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+2.5 Vue intérieure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+2.6 Schéma synoptique . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+3.1 Représentation schématique d’un robot manipulateur. . . . . . . . . . . . . 10
+3.2 Résultats géométriques utilisés dans la cinémati que inverse . . . . . . . . . 11
+3.3 Représentation schématique d’un robot manipulateur. . . . . . . . . . . . . 12
+3.4 Réduction du problème de la cinématique inverse à une étude d’arme ro-
+botique à deux extensions. . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+3.5 Configuration du robot avec le coude vers le bas. . . . . . . . . . . . . . . . 15
+3.6 Schéma du robot avec la nomenclature adoptée pour l’étude statique. . . . 16
+3.7 Logigramme du code de couvrage . . . . . . . . . . . . . . . . . . . . . . . 20
+3.8 Logigramme du code d’optimisation . . . . . . . . . . . . . . . . . . . . . . 21
+3.9 Logigramme du fonctionnement général du code . . . . . . . . . . . . . . . 23
+3.10 Logigramme de la mise en jour des anglesθ. . . . . . . . . . . . . . . . . 24
+4.1 Schémas fonctionnels des différents blocs d’une alimentation stabilisée li-
+néaire. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+4.2 Schéma Structurel des différent sblocs d’une alimentation stabilisée linéaire. 28
+4.3 Tensionredresséedoublealternanceensortiedupontdediodespourquelques
+valeurs de capacité. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+4.4 Schéma électrique final de l’alimentation stabilisée. . . . . . . . . . . . . . 34
+4.5 Alternateur équivalent. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35
+4.6 Pont de diodes utilisé pour le redressement. . . . . . . . . . . . . . . . . . 35
+4.7 Condensateurs de filtrage. . . . . . . . . . . . . . . . . . . . . . . . . . . . 35
+4.8 Régulateur linéaire LM317. . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+4.9 LED et résistance de signalisation. . . . . . . . . . . . . . . . . . . . . . . 36
+4.10 Tension (théorique) délivrée par l’alternateur. . . . . . . . . . . . . . . . . 37
+4.11 Tension de sortie maximale du régulateur. . . . . . . . . . . . . . . . . . . 38
+4.12 Tension de sortie minimale du régulateur. . . . . . . . . . . . . . . . . . . . 38
+4.13 Tension (12V) délivrée par l’alternateur. . . . . . . . . . . . . . . . . . . . 39
+4.14 Tension de sortie maximale du régulateur. . . . . . . . . . . . . . . . . . . 39
+4.15 Tension de sortie minimale du régulateur. . . . . . . . . . . . . . . . . . . . 40
+4.16 Routage du PCB réalisé dans ARES,prêt pour fabrication. . . . . . . . . . 41
+4.17 Vue 3D du PCB exportée depuis ARES. . . . . . . . . . . . . . . . . . . . 42
+4.18 Résumé des dimensions du PCB et des zones réservées pour les composants. 42
+4
+Chapitre 2
+Conception
+2.1 Croquis
+Avant de commencer la phase de conception sur un logiciel CAO, une vue simplifiée
+du système est obligatoire à faire. Voici un dessin simplifié du système.
+Figure 2.1– croquis du bras manipulateur
+2.2 schéma cinématique
+2.2.1 Schéma cinématique minimal filaire
+Le schéma cinématique minimal filaire du bras manipulateur permet de décrire les
+mouvements et les relations entre les différentes pièces. Ce dernier aide à comprendre le
+fonctionnement de notre mécanisme en illustrant les mouvements relatifs et les degrés de
+liberté.
+5
+Groupe7
+z
+x y
+chassis 
+Nacelle 
+Bielle 
+Manivelle 
+Bras (1)
+Bras (2)
+Pince 
+Figure 2.2– Schéma cinématique filaire en 3D
+2.2.2 Schéma sur SolidWorks
+SolidWorks permet de créer des modèles 3D précis, facilitant la visualisation des com-
+posants et de leurs interactions. Il offre également la possibilité de réaliser des simulations
+dynamiques, permettant d’analyser en détail le comportement du bras manipulateur dans
+différentes configurations.
+Les figures ci-dessous présentent différentes vues du schéma cinématique modélisé sous
+SolidWorks, où chaque classe d’équivalence est représentée par une couleur distincte.
+Figure 2.3– Schéma cinématique sur SolidWork
+6
+Groupe7
+Figure 2.4– Vue du schéma cinématique
+ Figure 2.5– Vue intérieure
+2.2.3 Explication de La solution :
+Couleur Classe d’équivalence
+Gris Chassis
+jaune Nacelle
+bleu cielle manivelle
+rouge bielle
+Bleu foncé Bras n1
+vert Bras n2
+Mauve pince
+Table 2.1– Correspondance des couleurs et classes d’équivalence
+Dans cette structure, plusieurs classes d’équivalence sont identifiées, chacune regrou-
+pant des composants reliés par des liaisons mécaniques de même nature :
+—Base :La base contient un moteur assurant la rotation autour de l’axeZ. Ce moteur
+établit une liaison pivot avec la nacelle.
+—Manivelle :Le deuxième moteur entraîne la manivelle, créant à son tour une liaison
+pivot avec la bielle.
+—Bielle et bras parallèle :La bielle, en liaison pivot avec la manivelle, forme
+une classe d’équivalence avec le bras parallèle adjacent. Cet ensemble joue un rôle
+essentiel dans la transmission du mouvement.
+—Grandbrasetbrascourt:Labielleestensuitereliéeaugrandbrasparuneliaison
+pivot. Le grand bras et le bras court constituent une nouvelle classe d’équivalence,
+tous deux étant également connectés à une pièce triangulaire par des liaisons pivots
+similaires.
+7
+Groupe7
+—Bras :Le bras, motorisé par un troisième moteur, est en liaison pivot avec la nacelle
+etreliéàlatige,assurantlacoordinationdesmouvementsentrelesdifférentesparties
+du mécanisme.
+2.2.4 Schéma synoptique
+Ce schéma permet de visualiser clairement le fonctionnement global du bras manipu-
+lateur et les interactions entre ses différents sous-systèmes.
+Le schéma synoptique ci-dessous présente l’architecture fonctionnelle du bras manipu-
+lateur. Il illustre les différents blocs fonctionnels ainsi que les flux d’information, d’énergie
+et mécaniques qui les relient. L’ensemble est organisé en cinq niveaux hiérarchiques :
+Chassis Bras 1 Nacelle Bras 2 Poignet Pince
+BielleManivelle
+pivot encast-
+rementpivotpivot
+pivot
+pivot
+encastrement
+Moteur
+Nacelle moteur 1 servo1m2 servo2
+Partie
+mécanique 
+Actionneurs 
+Préactionneurs 
+Commande
+Enérgie 
+ArduinoOrdinateur
+Secteur 
+Flux mécanique 
+Flux d'energie
+Flux d'information 
+alimentation
+stabilisé 
+Driver DriverDriver
+Figure 2.6– Schéma synoptique
+Énergie: Fourniture de l’énergie nécessaire au fonctionnement du système à partir
+du secteur, via une alimentation stabilisée.
+Commande: Pilotage global assuré par un ordinateur et une carte Arduino, qui en-
+voient les consignes aux préactionneurs.
+Préactionneurs: Étape d’amplification ou d’adaptation du signal, représentée ici
+par les drivers, qui préparent les signaux pour les actionneurs.
+Actionneurs:Composants électromécaniques (moteurs et servomoteurs) qui assurent
+les mouvements du bras.
+Partie mécanique: Ensemble des liaisons mécaniques (châssis, bras, manivelle,
+bielle, pince...) qui permettent les mouvements et l’interaction avec l’environnement.
+8
+Chapitre 3
+Géométrie directe et inverse du bras
+manipulateur
+3.1 Lois géométriques
+3.1.1 Géométrie directe
+Le problème de la cinématique directe concerne la relation entre les joints individuels
+du robot manipulateur et la position et l’orientation de l’outil du robot.
+Plus formellemnt, on se donne les valeurs des variables decrivant les positions des liai-
+sons de robot, et on désire déterminer le positionnement du poingné dans l’espace.
+Notre cas d’étude est relativement simple étant donné que les joints du robot sont
+uniquement liés par des liaisons pivots, ils ne possèdent donc qu’un seul degré de liberté
+par liaison. On peut donc décrire chaqu’un par un nombre réel (θi pour le i-ème pivot).
+Le traitement des cas plus complexes qui peuvent inclurent des liaisons à plus qu’un degré
+de liberté peut s’effectuer en considérant que chaque liaison est une succession de liaisons
+à un seul degré de liberté, tel que la longueur des joints entre eux soit nulle.
+On procède par une approche géomètrique pour résoudre le problème de la cinéma-
+tique directe.
+9
+Groupe7
+Figure 3.1– Représentation schématique d’un robot manipulateur.
+On a :
+Z=L 1 cos(θ1) +L 2 cos(θ1 +θ2) +L 3 cos(θ1 +θ2 +θ3)
+R=L 1 sin(θ1) +L 2 sin(θ1 +θ2) +L 3 sin(θ1 +θ2 +θ3)
+X=Rcos(θ0)
+Y=Rsin(θ 0)
+Ainsi, en connaissant les valeurs des variables de position des liaisons du robot, on
+peut déterminer la position et l’orientation de l’outil du robot dans le repère de baseR0.
+Le problème de la cinématique directe est généralement plus simple que le problème de
+la cinématique inverse.
+3.1.2 Géométrie inverse
+Le problème de la cinématique inverse concerne la relation entre la position et l’orien-
+tation de l’outil du robot et les joints individuels du robot manipulateur.
+Plus formellement, on se donne la position et l’orientation de l’outil du robot, et on désire
+déterminer les valeurs des variables décrivant les positions des liaisons du robot.
+Le problème de la cinématique inverse est généralement plus complexe que le problème
+de la cinématique directe, car il peut y avoir plusieurs solutions possibles pour une même
+position et orientation de l’outil, ou aucune solution du tout.
+Pour résoudre le problème de la cinématique inverse, on fait recours à l’approche géo-
+métrique, qui consiste à analyser la configuration du robot et à utiliser des relations
+géométriques pour déterminer les valeurs des variables de position des liaisons du robot.
+On rappelle des résultats géométriques que l’on utilisera dans la suite :
+— La loid’Al-KASHI :Dans un triangle avec des côtés de longueursa,betc, et un
+angleγopposé au côté de longueurc, la relation suivante tient :
+c2 =a 2 +b 2−2abcos(γ)
+10
+Groupe7
+— La loi des sinus : Dans un triangle avec des côtés de longueursa,betc, et des
+anglesα,βetγopposés respectivement aux côtés de longueursa,betc, la relation
+suivante tient : a
+sin(α)= b
+sin(β)= c
+sin(γ)
+Figure 3.2– Résultats géométriques utilisés dans la cinémati que inverse
+Les notations utilisées dans la suite sont les suivantes :
+—L 1,L 2,L 3 :longueurs des liaisons du robot.
+—θ1,θ2,θ3 :angles de rotation des liaisons du robot.
+—X,Y,Z:coordonnéesdelapositiondel’outildurobotdanslerepèredebase(O,x,y,z).
+—ϕ: angle d’orientation de l’outil du robot par rapport au planXY.
+—R: distance entre la projection de l’outil du robot dans le planXYet l’axeZ.
+—u: vecteur unitaire dans le planXYqui fait un angleθ0 avec l’axeX.
+Dans la lumière de ces données, on peut immédiatement déterminer la valeur de l’angle
+θ0 qui est l’angle entre l’axeXet la projection de l’outil du robot dans le planXY.
+On a donc :
+θ0 = arctan(Y
+X )
+On remarque aussi les relations suivantes :
+R=
+√
+X 2 +Y 2
+ϕ=π
+2−(θ1 +θ2 +θ3)
+La première étape est de réduire le problème d’une étude d’arme robotique à trois
+extensions, à une étude d’arme robotique à deux extensions.
+Comme le montre la figure 3.4, on peut dans un premier temps résoudre le problème
+dans le planO,u,zpour le pointPdont les coordonnées sont(R 0,Z 0).
+Ce cas est un simple problème de géométrie que la loi d’Al-KASHI et la loi des sinus
+permettent de gérer facilement.
+Les coordonnées dePsont données par les relations suivantes :
+R0 =R−L3 cos(ϕ)
+Z0 =Z−L3 sin(ϕ)
+11
+Groupe7
+Figure 3.3– Représentation schématique d’un robot manipulateur.
+12
+Groupe7
+Figure 3.4– Réduction du problème de la cinématique inverse à une étude d’arme
+robotique à deux extensions.
+La distancedentre l’origineOet lepointPest donnée par :
+d=
+√
+R2
+0 +Z 2
+0
+On peut maintenant appliquer la loi d’Al-KASHI dans le triangle de côtesL1,L 2 etd,
+pour déterminer l’angleθ2 :
+d2 =L 2
+1 +L 2
+2−2L1L2 cos(π−θ2)
+⇒cos(θ2) = L2
+1 +L 2
+2−d2
+2L1L2
+⇒θ2 = arccos(L2
+1 +L 2
+2−d2
+2L1L2
+)
+On peut maintenant déterminer l’angleθ1 en utilisant la loi des sinus dans le triangle de
+côtesL 1,L 2etd.
+Ona : d
+sin(θ2) = L1
+sin(α)= L2
+sin(β)
+13
+Groupe7
+oùαestl’angleentrelecôtédelongueurL 1 etlecôtédelongueurd,etβestl’angleentrelecôtédelongueur
+L2 et le côté de longueurd.
+On peut donc déterminerαetβ:
+α= arcsin(dsin(θ2)
+L1
+)
+β= arcsin(dsin(θ2)
+L2
+)
+L’angleθ1 est donc donné par :
+θ1 = arctan(Z0
+R0
+)−α= arctan(Z0
+R0
+)−arcsin(dsin(θ2)
+L1
+)
+Enfin, l’angleθ3 est donné par la relation :
+θ3 = π
+2−ϕ−θ1−θ2
+Les expressions finales explicites des angles en fonction des coordonnées de l’outil et
+des dimensions du robot sont donc :
+θ0 = arctan(Y
+X )
+θ2 = arccos(L2
+1 +L 2
+2−(R−L3 cos(ϕ))2−(Z−L3 sin(ϕ))2
+2L1L2
+)
+θ1 = arctan(Z−L3 sin(ϕ)
+R−L3 cos(ϕ))−arcsin(
+√
+(R−L3 cos(ϕ))2 + (Z−L3 sin(ϕ))2 sin(θ2)
+L1
+)
+θ3 = π
+2−ϕ−θ1−θ2
+Remarquons qu’on peut atteindre une même position et orientation de l’outil avec
+plus qu’une configuration des angles des liaisons du robot.
+Par exemple, on peut atteindre le pointPavec le coude vers le haut ou vers le bas.
+Les anglesθ′
+1 etθ′
+2 pour la configuration avec le coude vers le bas sont donnés par :
+θ′
+2 =−θ2
+θ′
+1 =θ1 + 2α
+θ′
+3 = π
+2−ϕ−θ′
+1−θ′
+2
+3.2 Étude statique
+Le but de cette section est de déterminer les efforts demandés aux moteur en fonction
+des dimentions du robot et des masses des différents éléments.
+Pour cela, on fait les hypothèses suivantes :
+— Les liaisons entre les différents éléments du robot sont parfaites, c’est à dire qu’elles
+ne présentent pas de frottement.
+14
+Groupe7
+Figure 3.5– Configuration du robot avec le coude vers le bas.
+15
+Groupe7
+— Les masses de la bièlle et de la manivelle sont négligeables par rapport aux masses
+des autres éléments du robot.
+— Le robot est en position statique, c’est à dire qu’il ne bouge pas.
+On noteL 1,L 2 les longueures du bras et de l’avant bras respectivement,m1,m 2 leeurs
+masses respectivent,m c la masse de la charge utile,gl’accélération de la pesanteur,θ1,θ2
+les angles des liaisons du robot.
+Le chassis du robot est fixé au sol, et on noteC1,C 2 les torques demandés aux moteurs
+des liaisons 1 et 2 respectivement.
+Le schéma suivant (3.6) illustre la structur du robot avec la nomenclature qu’on va adopter
+pour le calcul qui suit.
+Figure 3.6– Schéma du robot avec la nomenclature adoptée pour l’étude statique.
+Le principe fondamental de la statique stipule que les actions mécaniques, représen-
+tées par le torseur des forces extérieures agissant sur un solide en équilibre, doivent se
+compenser. On rappelle que le torseur des forces extérieures s’écrit :
+−−−→M(F) B =−−−→M(F) A +−→BA×− →F
+On applique ce principe sur le système formé par l’ensemble des pièces{(1) + (2)}.
+Bilan des actions mécaniques extérieures en O :
+— Le poids de la charge utile(mcg)appliqué au pointA.
+— Le poids du bras(m1g)appliqué à son centre de masseG1.
+— Le poids de l’avant-bras(m2g)appliqué à son centre de masseG2.
+— Le couple moteurC1 exercé sur la liaison (1).
+— Action de la bielle (5) sur le bras (2) enB.
+— Action du châssis (0) sur le bras (1) enO.
+16
+Groupe7
+Ona a :
+{−−→F0→1
+− →0 O
+}
+O
+: Torseur glisseur, c’est l’action du châssis sur le bras (1).
+{ − →0−→CmO
+}
+O
+: Torseur couple, c’est l’action du moteur (1) sur le bras (1).
+
+
+
+− →P1
+−−−−→M(P 1)O
+
+
+
+O
+: Torseur du poids du bras (1) considéré au pointO.
+
+
+
+− →P2
+−−−−→M(P 2)O
+
+
+
+O
+: Torseur du poids du bras (2) au pointO.
+
+
+
+− →P3
+−−−−→M(P 3)O
+
+
+
+O
+: Torseur du poids de la masse à déplacer, enO.
+
+
+
+−−→F5→2
+−−−−−−→M(F 5→2 )O
+
+
+
+O
+: Torseur de l’action de la bielle (5) sur l’avant-bras (2), au pointO.
+Or : −−−−−→M(P 1)O =−−→OG1×− →P1 = (−L1
+2
+− →z1)×(−m1g− →z) =−L1
+2 m1gsin(θ1)− →y
+De même on trouve :
+−−−−−→M(P 2)O =−L1m2gsin(θ1)− →y−AG2m2gsin(θ1 +θ2)− →y
+−−−−−→M(P 3)O =−L1mcgsin(θ1)− →y−ACmcgsin(θ1 +θ2)− →y
+−−−−−−−→M(F 5→2 )O =− − →OB×−−→F5→2 = (L1
+− →z1−L2
+− →z2)×F5→2
+− →z1 =L 2F5→2 sin(θ2)− →y
+En appliquant le principe fondamental de la statique, on a :
+{−−→F0→1
+− →0 O
+}
+O
++
+{ − →0−→CmO
+}
+O
++
+
+
+
+− →P1
+−−−−→M(P 1)O
+
+
+
+O
++
+
+
+
+− →P2
+−−−−→M(P 2)O
+
+
+
+O
++
+
+
+
+− →P3
+−−−−→M(P 3)O
+
+
+
+O
++
+
+
+
+−−→F5→2
+−−−−−−→M(F 5→2 )O
+
+
+
+O
+=
+{ − →0− →0 O
+}
+O
+En projetant cette équation sur les axes− →x1,− →y,− →z1, on obtient le système suivant :
+Cm−L1
+2 m1gsin(θ1)−L1m2gsin(θ1)
+−AG2m2gsin(θ1 +θ2)−L1mcgsin(θ1)
+−ACmcgsin(θ1 +θ2) +L 2F5→2 sin(θ2) = 0
+On en déduit l’expression deCm :
+Cm = sin(θ1)
+(L1
+2 m1g+L 1m2g+L 1mcg
+)
++ sin(θ1 +θ2)(AG2m2g+ACm cg)−L2F5→2 sin(θ2)
+On considère maintenant la manivelle (4) seule.
+Bilan des actions mécaniques extérieures en O :
+17
+Groupe7
+— Le couple moteur(C2)appliqué enO.
+— Action de la bielle (5) sur la manivelle (4) en considérée enO.
+— Action du châssis (0) sur la manivelle (4) enO.
+On a :
+{−−→F0→4
+− →0 O
+}
+O
+: Torseur glisseur, c’est l’action du châssis sur la manivelle (4).
+{ − →0− →C2O
+}
+O
+: Torseur couple, c’est l’action du moteur (2) sur la manivelle (4).
+
+
+
+−−→F5→4
+−−−−−−→M(F 5→4 )O
+
+
+
+O
+: Torseur de l’action de la bielle (5) sur la manivelle (4), au pointO.
+En appliquant le principe fondamental de la statique, on a :
+{−−→F0→4
+− →0 O
+}
+O
++
+{ − →0− →C2O
+}
+O
++
+
+
+
+−−→F5→4
+−−−−−−→M(F 5→4 )O
+
+
+
+O
+=
+{ − →0− →0 O
+}
+O
+On en déduit que :
+C2
+− →y+ −−−−−−−→M(F 5→4 )O = 0
+De même que pour la bielle (5) seule.
+Bilan des actions mécaniques extérieures en O :
+— Action de la manivelle (4) sur la bielle (5) enO.
+— Action du bras (2) sur la bielle (5) enO.
+On a :
+
+
+
+−−→F4→5
+−−−−−−→M(F 4→5 )O
+
+
+
+O
+: Torseur de l’action de la manivelle (4) sur la bielle (5), au pointO.
+
+
+
+−−→F2→5
+−−−−−−→M(F 2→5 )O
+
+
+
+O
+: Torseur de l’action du bras (2) sur la bielle (5), au pointO.
+En appliquant le principe fondamental de la statique, on a :
+
+
+
+−−→F4→5
+−−−−−−→M(F 4→5 )O
+
+
+
+O
++
+
+
+
+−−→F2→5
+−−−−−−→M(F 2→5 )O
+
+
+
+O
+=
+{ − →0− →0 O
+}
+O
+On peut par ailleurs écrire que :
+
+
+
+−−→F5→4
+−−−−−−→M(F 5→4 )O
+
+
+
+O
+=−
+
+
+
+−−→F4→5
+−−−−−−→M(F 4→5 )O
+
+
+
+O
+Donc : −−−−−−−→M(F 4→5 )O +−−−−−−−→M(F 2→5 )O = 0
+⇔
+−−−−−−−−→M(F 5→4 )O +−−−−−−−−→M(−F5→2 )O = 0
+18
+Groupe7
+⇔
+C2
+− →y−−−−−−−−→M(F 5→2 )O = 0
+On en déduit que :
+C2 =L 2F5→2 sin(θ2)
+On a plus que trouver l"=’expression deF5→2 pour obtenir les expressions deC2 et
+C1.
+On applique le principe fondamental de la statique sur l’ensemble la pièce{(2)}.
+Bilan des actions mécaniques extérieures en A :
+— Le poids de l’avant-bras(m2g)appliqué à son centre de masseG2.
+— Le poids de la charge utile(mcg)appliqué au pointC.
+— Action de la bielle (5) sur l’avant-bras (2) enB.
+— Action du bras (1) sur l’avant-bras (2) enA.
+On a :
+{−−→F1→2
+− →0 A
+}
+A
+: Torseur glisseur, c’est l’action du bras (1) sur l’avant-bras (2).
+
+
+
+− →P2
+−−−−→M(P 2)A
+
+
+
+A
+: Torseur du poids de l’avant-bras (2) considéré au pointA.
+
+
+
+− →P3
+−−−−→M(P 3)A
+
+
+
+A
+: Torseur du poids de la masse à déplacer, enA.
+
+
+
+−−→F5→2
+−−−−−−→M(F 5→2 )A
+
+
+
+A
+: Torseur de l’action de la bielle (5) sur l’avant-bras (2), au pointA.
+En appliquant le principe fondamental de la statique, on a :
+{−−→F1→2
+− →0 A
+}
+A
++
+
+
+
+− →P2
+−−−−→M(P 2)A
+
+
+
+A
++
+
+
+
+− →P3
+−−−−→M(P 3)A
+
+
+
+A
++
+
+
+
+−−→F5→2
+−−−−−−→M(F 5→2 )A
+
+
+
+A
+=
+{ − →0− →0 A
+}
+A
+Donc : −→AB×−−→F5→2 +−−→AG2×− →P2 +−→AC×− →P3 = 0
+On en déduit l’expression deF5→2 :
+F5→2 =−gsin(θ1 +θ2)
+sin(θ2) .m2AG2 +m cAC
+AB
+Finalement, on a les expressions deC1 etC 2 en fonction des dimensions du robot et
+des masses des différents éléments :
+C2 =−L2gm2AG2 +m cAC
+AB sin(θ1 +θ2)
+C1 = sin(θ1)
+(L1
+2 m1g+L 1m2g+L 1mcg
+)
++ sin(θ1 +θ2)
+[
+AG2m2g+ACm cg+L 2gm2AG2 +m cAC
+AB
+]
+19
+Groupe7
+3.2.1 Application numérique :
+Grâces aux relations qui lies le couple Moteurs avec les paramètres de notre système;
+Le choix des LongueursL1 etL 2 est choisit suivant le cahier de charge On réalise le
+code Python qui permet de déterminer les longueurs Qui permettent de couvrir au max
+une surface de travail150<r <350mm
+code Python 5.1 Le code est expliqué par les logigrammes 3.7 et 3.8 : On retrouve
+Entr´ ee :L1,L 2 et bornes du rectangle[
+xmin,x max
+]
+×
+[
+ymin,y max
+]
+Initialiser :
+covered points←0,total points←0
+θ1 ∈[0,π] (500 valeurs)
+Pour chaqueθ1
+Pour chaqueθ2 ∈[0,2π] (100 valeurs)
+Calculer la position atteinte :
+x=L 1 sinθ1 +L 2 sin(θ1+θ2)
+y=L 1 cosθ1 +L 2 cos(θ1+θ2)
+Point dans le rectangle ?
+xmin ≤x≤xmax
+ety min≤y≤ymax
+covered points←covered points+ 1
+total points←total points+ 1
+Continuer la boucle surθ2
+Continuer la boucle surθ1
+Calculer
+coverage ratio= covered points
+total points ×100
+Retournercoverage ratio
+Oui
+Non
+Figure 3.7– Logigramme du code de couvrage
+L1 = 0,2898metL 2 = 0,0602mOn balayeθ1 etθ2 de 0 jusqu’à 2π
+— On prends l’epaisseur des bras à peu prèse= 1cm
+— Le matériau : Aluminium de masse volumique :ρaluminium = 2700kg/m 3 les masses
+sont trouvés gârce àm=ρ×VetV=e 2×L1,2
+20
+Groupe7
+D´ ebut optimisation
+Initialiser :
+best L1←0,best L2←
+0,best coverage←0
+Pour chaqueL 1 ∈[100,400] (50 valeurs)
+FixerL 2 = 350−L 1
+Appelercalculate circle coverage(L1, L2)
+⇒coverage
+coverage>
+best coverage?
+Mettre ` a jour :
+best coverage←coverage
+best L1←L 1,best L2←L 2
+coverage= 100 % ? Arrˆ eter la boucle (break)
+Continuer la boucle surL 1
+Retourner (best L1,best L2,best coverage)
+Fin
+Oui
+Non
+Oui
+Non
+Figure 3.8– Logigramme du code d’optimisation
+— Pour simplifier les calcul On prend : A coincident avecG2 AlorsAG 2=0 etAC=
+AB= L2
+2 On retrouve ces plage de valeurs pourθ1 etθ2 :
+On obtientMax(C 1;C 2) = (0,115N.m; 0,735N.m)
+21
+Groupe7
+c1 (N,m) c2 (N,m)
+-0,045995135 0,167235669
+-0,110085373 0,464984967
+-0,107399301 0,664625238
+-0,039566254 0,735240304
+0,052267152 0,680900233
+0,112396005 0,530787347
+0,10434695 0,322091335
+0,033002435 0,085954869
+-0,058360914 -0,156347744
+-0,114323315 -0,387060006
+-0,100938728 -0,58231293
+-0,026326063 -0,708277483
+0,064255639 -0,728326959
+0,115860732 -0,618973595
+0,09718626 -0,385904059
+0,019559907 -0,070104603
+-0,069931224 0,261151177
+Table 3.1– Les couples c1 et c2 (en N·m)
+22
+Groupe7
+3.3 Simulation visuelle :
+En utilisant les lois géométriques trouvé, on programme un code python permettant
+de stimuler les angles que prend les éléments du bra pour un pointdonné du plan.
+Le code5.2 Les logigrames 3.9 et 3.10 résument le fonctionnement du code de la stimula-
+tion :
+D´ ebut
+Initialisation : longueurs (l 1,l 2,l 3),
+angles (θ1,θ2,θ3), cible (x t,y t),
+axes & artistes Matplotlib
+Boucle d’animationFuncAnimation
+Souris d´ eplac´ ee ? Mettre ` a jour la cible :
+(xt,y t)←(x mouse,y mouse)
+update(frame)
+IK : it´ erations ∆θ=lrJ⊤eavec clip±frq
+FK : (x 1,y 1),(x 2,y 2),(x 3,y 3)
+` a partir de (θ1,θ2,θ3)
+Rendu : segments, cible, arc deθ1
+(depuis la verticale), ´ etiquette d’angle
+Prochaine frame
+Oui
+Non
+Figure 3.9– Logigramme du fonctionnement général du code
+23
+Groupe7
+Entr´ ee :(xt,y t),θ= (θ1,θ2,θ3),l= (l 1,l 2,l 3)
+FK⇒position main (x3,y 3)
+Erreure= [x t−x3, y t−y3 ]
+∥e∥<10−2? ConstruireJ(2×3) aux angles courants
+∆θ=lrJ ⊤epuisclip±frq
+Accumuler :θ←θ+ ∆θ
+Sortie : anglesθ(mis ` a jour)
+Non
+Oui
+Figure 3.10– Logigramme de la mise en jour des anglesθ
+Vue de la simulation dans des angles differents
+24
+Chapitre 4
+PARTIE ELECTRONIQUE :
+4.1 Conceptiond’uneAlimentationStabilisée5V-15V
+4.1.1 Introduction et Objectifs
+Contexte
+Pour assurer le bon fonctionnement d’un bras manipulateur, une alimentation élec-
+trique stable et fiable est indispensable. Le système, alimenté à partir du secteur (220V),
+doit disposer d’une alimentation stabilisée capable de convertir cette tension alternative
+élevée en une tension continue et réglable, adaptée aux besoins énergétiques des servomo-
+teurs et du microcontrôleur.
+Une telle alimentation ne se limite pas à fournir la puissance nécessaire : elle protège
+également l’ensemble des composants électroniques contre les fluctuations et les surten-
+sions susceptibles d’endommager le circuit, garantissant ainsi la précision, la sécurité et
+la longévité du système.
+Dans notre projet, la tension de sortie souhaitée est variable entre 5V et 15V, afin de
+répondre à différents niveaux d’alimentation requis par les éléments du bras.
+4.1.2 Généralités sur les alimentations stabilisées
+Unealimentation stabiliséeest un dispositif permettant de fournir une tension
+continue fixe ou ajustable, indépendante des variations de la tension d’entrée (secteur)
+et des fluctuations de la charge. Elle constitue un élément essentiel dans tout système
+électronique, garantissant le fonctionnement fiable des composants sensibles comme les
+microcontrôleurs, les capteurs ou les servomoteurs.
+On distingue principalementdeux grandes famillesd’alimentations stabilisées : les
+alimentations à régulateur linéaireet lesalimentations à découpage.
+1. Les alimentations à régulateur linéaire
+Ces alimentations utilisent un régulateur qui maintient la tension de sortie constante
+en dissipant l’excès d’énergie sous forme de chaleur. Elles se caractérisent par :
+— unegrande simplicité de conception(peu de composants nécessaires);
+— unetension de sortie très propre et sans bruit(faible ondulation);
+25
+Groupe7
+— mais unerendement faiblelorsque l’écart entre la tension d’entrée et de sortie est
+important, car l’énergie excédentaire est dissipée sous forme de chaleur.
+Elles sont donc idéales pour les montages nécessitant une tension stable et peu de para-
+sites, comme les systèmes de commande ou les circuits analogiques.
+Principe de fonctionnement :Le régulateur agit comme une résistance variable
+commandée automatiquement. Lorsque la tension d’entrée ou la charge varie, il ajuste sa
+résistance interne pour maintenir la tension de sortie constante.
+Exemples :régulateurs fixes (LM7805, LM7812) et ajustables (LM317, LM396K, etc.).
+2. Les alimentations à découpage
+Les alimentations à découpage (Switching Mode Power Supplies, SMPS) convertissent
+l’énergie parhacheur électronique à haute fréquence. Elles stockent puis restituent
+l’énergie à l’aide de composants magnétiques (inductances, transformateurs) et de tran-
+sistors commandés.
+—Très bon rendement(souvent supérieur à 85%);
+—Faible échauffementcar les transistors fonctionnent en commutation;
+— mais présentent unbruit électrique(ondulation HF, interférences électromagné-
+tiques) nécessitant des filtres supplémentaires;
+— conception plus complexe et coûteuse que les régulateurs linéaires.
+Principe :le transistor de puissance découpe la tension d’entrée à haute fréquence,
+puis cette tension est filtrée pour obtenir une tension moyenne régulée.
+3. Choix du type d’alimentation pour notre projet
+Pour le fonctionnement du bras manipulateur, nous avons choisi d’utiliser uneali-
+mentation à régulateur linéaire(à base deLM396K).
+Ce choix est motivé par :
+— lasimplicité de mise en œuvre(régulateur monolithique, peu de composants
+externes);
+— lastabilité et la propreté de la tensionnécessaire pour alimenter les circuits
+logiques du microcontrôleur;
+— lafaible bruit électriqueindispensable au bon fonctionnement des servomoteurs
+et des signaux analogiques;
+— la disponibilité du régulateurLM396K, robuste et capable de fournir un courant
+élevé.
+Malgré un rendement inférieur à celui d’une alimentation à découpage, la solution
+linéaire reste parfaitement adaptée dans notre cas, car elle offre une tension continue.
+stable, fiable et sans parasites, garantissant le bon fonctionnement et la sécurité du
+bras motorisé.
+26
+Groupe7
+4.1.3 Fonctionsetblocsprincipauxd’unealimentationstabilisée
+Unealimentation stabiliséese compose de plusieurs blocs successifs, chacun rem-
+plissant une fonction spécifique afin de convertir la tension alternative du secteur en une
+tension continue stable et adaptée aux besoins du système.
+Les principaux blocs fonctionnels sont les suivants :
+—Le transformateur: abaisse la tension secteur (220V) à une valeur plus faible
+(ex. 12V) tout en assurant une isolation galvanique entre le secteur et le circuit
+électronique.
+—Le pont de diodes (redresseur): transforme la tension alternative en tension
+continue pulsée grâce à un redressement double alternance.
+—Le condensateur de filtrage: lisse la tension continue pulsée en emmagasinant
+de l’énergie pendant les crêtes et en la restituant pendant les creux, réduisant ainsi
+l’ondulation (ripple).
+—Le régulateur de tension: maintient la tension de sortie constante malgré les
+variations de charge ou de tension d’entrée. Dans notre cas, il s’agit duLM396K.
+Principe global :La tension secteur est d’abord abaissée, redressée, puis filtrée pour
+obtenir une tension continue. Le régulateur linéaire se charge ensuite de stabiliser cette
+tension afin de garantir une alimentation propre et fiable pour les composants sensibles
+du bras manipulateur.
+Figure 4.1– Schémas fonctionnels des différents blocs d’une alimentation stabilisée
+linéaire.
+27
+Groupe7
+Figure 4.2– Schéma Structurel des différent sblocs d’une alimentation stabilisée linéaire.
+Chaque bloc joue un rôle complémentaire :
+— Letransformateurfournit une tension basse sécurisée.
+— Lepont de diodesconvertit l’alternatif en continu.
+— Lecondensateur de filtrageréduit l’ondulation.
+— Lerégulateurstabilise la tension de sortie.
+L’ensemble de ces blocs forme une chaîne énergétique qui convertit efficacement l’éner-
+gie du réseau en une tension stable, propre et sécurisée, condition indispensable au bon
+fonctionnement du bras manipulateur.
+4.1.4 Dimensionnement des différents composants
+Dimensionnement du transformateur
+Pour assurer le bon fonctionnement du régulateurLM396K, il est nécessaire que la
+tension d’entrée reste supérieure à sa tension de sortie d’au moins la valeur dudropout
+voltage. Ce dernier, typiquement égal à 2V, représente la différence minimale(Vin−Vout)
+nécessaire pour garantir une régulation correcte. Si cette condition n’est pas respectée, le
+régulateur ne peut plus stabiliser la tension de sortie et celle-ci chute brutalement.
+Afin de couvrir toute la plage de sortie (5V à 15V), on ajoute une marge de sécurité
+supplémentaire de 1V pour compenser les pertes et l’ondulation résiduelle :
+Vin(min) =V out(max) +V dropout+marge = 15 + 2 + 1 = 18 V.
+Ainsi, la tension continue appliquée à l’entrée du régulateur doit restersupérieure à
+18V.
+Rappel sur les tensions caractéristiques du secondaire :
+Lorsqu’un transformateur délivre une tension au secondaire, la valeur indiquée corres-
+pond à latension efficaceV sec(rms). C’est la tension alternative équivalente, en termes
+d’énergie dissipée dans une résistance, à une tension continue de même valeur. Latension
+de crêteV p représente lavaleur maximaleatteinte par la sinusoïde.
+Vp =V sec(rms)×
+√
+2
+28
+Groupe7
+Le facteur
+√
+2provient de la relation entre la valeur efficace et la valeur de crête d’une
+onde sinusoïdale :
+Vrms = Vp√
+2.
+Justification du choix deVsec(rms) =18 V
+La valeur du secondaire du transformateur a été choisie de manière à garantir une tension
+continue minimale de 18V à l’entrée du régulateur, après redressement et filtrage. En
+posant :V DC≈Vsec(rms)×
+√
+2−2VD etV D≈0.7 V, on obtientVsec(rms)≥13.7 Vpour
+assurerV DC ≥18 V. Une marge de sécurité est ajoutée pour compenser les pertes et
+la tolérance du transformateur; la valeur normalisée supérieure, 18V, est donc retenue.
+Ce choix permet d’obtenir une tension continue d’environ 24V à vide, garantissant une
+régulation stable sur toute la plage de sortie (5V à 15V).
+Vp = 18×1.414 = 25.45 V.
+Redressement par lepont de diodes :
+Le pont de diodes permet de redresser la tension alternative en tension continue.
+Cependant, lors du passage du courant, chaque diode provoque unechute de tension
+directeV D d’environ 0.7V (pour une diode en silicium). Dans un pont de diodes, le
+courant traverse toujoursdeux diodes en série, ce qui entraîne une chute totale de
+2VD :
+2VD = 2×0.7 = 1.4 V.
+La tension moyenne obtenue après redressement et filtrage est donc :
+VDC≈Vp−2VD
+VDC≈25.45−1.4 = 24.05 V.
+Filtrage et tension continue en entrée du régulateur :
+Après le pont de diodes, un condensateur électrolytique est utilisé pourlisser la ten-
+sion redressée. Le condensateur se charge à la tension de crête et se décharge lentement
+entre deux crêtes successives, réduisant ainsi les ondulations. La tension moyenne après
+filtrageV DC représente alors la tension continue disponible en entrée du régulateur.
+Dans notre cas, la tension redressée et filtrée vaut environ 24.05V, ce qui reste bien
+au-dessus de la tension minimale requise de 18V. Cette marge garantit un fonctionnement
+stable du régulateur LM396K et permet de fournir une tension de sortie réglable de 5V
+à 15V.
+Rapport de transformation du transformateur :Le transformateur est constitué
+de deux enroulements de cuivre : un enroulementprimaire, relié au secteur (220V), et
+un enroulementsecondaire, délivrant la tension réduite (18V). Chaque enroulement est
+formé d’un certain nombre de spires (tours de fil) autour d’un noyau magnétique commun.
+La tension induite est proportionnelle au nombre de spires, selon la relation :
+U1
+U2
+= N1
+N2
+.
+Ainsi, pour un transformateur 220V / 18V, on obtient :
+N1
+N2
+= 220
+18 ≈12.2,
+29
+Groupe7
+ce qui signifie que l’enroulement primaire comporte environ douze fois plus de spires que
+le secondaire. Ce rapport de spires permet d’abaisser la tension secteur à une valeur sûre
+et adaptée à l’alimentation du montage.
+Table 4.1– Grandeurs électriques du secondaire
+Symbole Grandeur Formule Valeur
+Vrms Tension efficace — 18V
+Vp Tension de crête Vrms×
+√
+2 25.45V
+VD Chute de diode ≈0.7 V —
+2VD Chute totale pont 2D 1.4V
+VDC Tension redressée Vp−2VD 24.05V
+Remarque importante
+Lors de nos calculs de dimensionnement, nous avons obtenu une tension secondaire
+efficace de18V. Cependant, le transformateur disponible dans le laboratoire fournit
+une tension secondaire efficace de12V. Il est donc important de tenir compte de
+cette différence lors de la simulation et d’adapter les mesures en conséquence, en
+travaillant avec le transformateur présent sur place.
+4.1.5 Dimensionnement du condensateur de filtrage
+Contexte physiqueAprès le redressement par pont de Graëtz, la tension alternative
+devient pulsée. Le condensateur de filtrage a pour rôle de lisser cette tension en se char-
+geant pendant les pics et en fournissant l’énergie à la charge pendant les intervalles entre
+les pics. L’ondulation résiduelle∆V=V max−Vmin est un paramètre critique pour la
+stabilité de l’alimentation.
+Formule fondamentaleLa capacité nécessaire se calcule par :
+C= Iload·∆t
+∆V
+où :
+—I load : courant maximal débité dans la charge
+—∆t: intervalle entre deux recharges du condensateur
+—∆V: ondulation crête-à-crête admissible
+Justification de∆t= T
+2 Pour le réseau secteur àf= 50 Hz, la période estT= 1
+f =
+20ms. Le pont de Graëtz double la fréquence de pulsation :
+30
+Groupe7
+∆t= T
+2 = 20 ms
+2 = 10 ms
+Le condensateur se recharge donc à100Hz, et doit maintenir la tension pendant10ms.
+Choix de l’ondulation∆VLa sélection de∆Vreprésente un compromis technique :
+—∆V= 1 V: Filtrage de qualité supérieure, condensateur de plus grande capacité
+—∆V= 2 Và3 V: Compromis acceptable si la tension d’entrée est suffisamment
+élevée
+Pour notre application, nous visons une bonne qualité de filtrage avec∆V= 1V.
+Calcul pour notre projetSpécifications de notre système
+— Courant maximal :Iload = 0.5 A(on éstime que le courant varie de 0.1A vers 0.5A)
+— Intervalle de recharge :∆t= 10ms
+— Ondulation cible :∆V= 1V
+Application numérique :
+C= 0.5A×0.01s
+1V = 5000µF
+Optimisation et réalisation pratiquePour atteindre cette valeur tout en optimisant
+le coût et l’encombrement :
+— Utilisation de deux condensateurs de2200µFen parallèle :Ctotal = 4400µF
+— Cette valeur reste dans un intervalle acceptable :1000µF≤5000µF
+— La capacité réduite est compensée par une marge sur la tension d’entrée
+Validation techniqueAvecC= 4400µF,l’ondulation effective devient :
+∆V eff = 0.5 A×0.01 s
+0.0044 F ≈2.27 V
+Cette valeur reste compatible avec les spécifications du régulateur LM396, sous réserve
+que la tension d’entrée minimale respecte la condition :
+Vin,min≥Vout +V dropout + ∆V eff
+ConclusionLechoixdereprésenteunéquilibreentreperformancedefiltrage,contraintes
+d’encombrement et disponibilité des composants, tout en garantissant le fonctionnement
+stable du régulateur dans les conditions nominales de notre projet.
+31
+Groupe7
+Figure 4.3– Tension redressée double alternance en sortie du pont de diodes pour
+quelques valeurs de capacité.
+4.1.6 Dimensionnement des résistances de réglageR 1 etR 2
+Principe de fonctionnementLe régulateur LM396 permet d’ajuster la tension de
+sortie via un diviseur résistif externe. La relation fondamentale est donnée par (d’après le
+constructeur) :
+Vout =V ref·(1 +R2
+R1
+) +Iadj·R2
+où :
+—V ref = 1.25 V:tension de référence interne du régulateur
+—I adj≈50µA:courant de polarisation de labroche ADJ (négligeable dans la plupart
+des cas)
+—R 1,R2 :résistances de réglage
+Simplification pour le calculEn négligeantI adj(justifié car≪courants dans les résis-
+tances),on obtient :
+Vout = 1.25·
+(
+1 +R2
+R1
+)
+Spécifications du projetNotre cahier des charges impose une tension de sortie va-
+riable entre :
+5V≤Vout≤15V
+Pour obtenir cette plage de réglage, nous utilisons un potentiomètre en série avecR2.
+Établissement des équationsLa configuration complète donne :
+Vout = 1.25·
+(
+1 +R2 +R pot
+R1
+)
+Avec0≤Rpot≤2000Ω,on définit les conditions limites :
+PourV out,min = 5V: 1.25·
+(
+1 +R2
+R1
+)
+= 5
+PourV out,max = 15V: 1.25·
+(
+1 +R2 + 2000
+R1
+)
+= 15
+32
+Groupe7
+Résolution du systèmeDe la première équation :
+1 +R2
+R1
+= 5
+1.25 = 4⇒ R2
+R1
+= 3⇒R 2 = 3R1
+De la deuxième équation :
+1 +R2 + 2000
+R1
+= 15
+1.25 = 12⇒ R2 + 2000
+R1
+= 11
+En substituantR2 = 3R1 :
+3R1 + 2000
+R1
+= 11⇒3R 1 + 2000 = 11R1 ⇒8R 1 = 2000
+Solution théorique :
+R1 = 250ΩetR 2 = 750Ω
+Adaptation aux valeurs normaliséesCompte tenu des valeurs disponibles en labo-
+ratoire, nous choisissons :
+R1 = 220ΩetR 2 = 680Ω
+Vérification de la plage de sortieAvec ces valeurs, recalculons la plage de tension :
+Vout,min = 1.25·
+(
+1 + 680
+220
+)
+≈4.86V
+Vout,max = 1.25·
+(
+1 + 680 + 2000
+220
+)
+≈15.23V
+ConclusionLe choix et respecte la plage de tension requise avec une excellente préci-
+sion. Ces valeurs standards permettent une mise en œuvre pratique tout en garantissant
+les performances spécifiées pour notre application de bras manipulateur.
+4.2 Dimensionnement du reste des composants
+Pour les autres composants, notamment ceux assurant lasécuritéet lastabilitédu
+circuit (tels queR3etC3), nous avons retenu des valeurs jugées appropriées afin de
+garantir le bon fonctionnement global du montage.
+Ainsi, nous avons choisi
+R3 = 1kΩetC 3 = 220µF.
+Ce choix est validé et conforté par lesrésultats de simulation, qui confirment la
+pertinence de ces valeurs pour assurer la stabilité et la performance du système.
+33
+Groupe7
+4.2.1 Schéma final choisi
+4.2.2 Présentation du logiciel Proteus
+Proteus est un logiciel de simulation électronique et de
+conception de circuits imprimés (PCB). Il permet à la fois
+de réaliser des schémas électriques et de simuler leur fonc-
+tionnement avant la mise en œuvre réelle. C’est un outil
+largement utilisé dans les domaines de l’électronique et de
+l’automatique, car il offre une interface intuitive pour tes-
+ter les composants, vérifier les connexions et analyser les
+signaux en temps réel.
+Afin de réaliser notre schéma électronique, nous avons be-
+soin deProteuspour modéliser et simuler le fonctionne-
+ment du circuit. Cela nous permet de vérifier la cohérence
+du dimensionnement et de comprendre le rôle de chaque
+bloc du montage.
+Figure : Logo du logiciel
+Proteus
+- Après avoir étudié les principes des alimentations stabilisées linéaires, nous avons
+choisi la configuration ci-dessus. Chaque bloc a un rôle précis détaillé ci-dessous.
+Figure 4.4– Schéma électrique final de l’alimentation stabilisée.
+Bloc d’adaptation
+Le transformateur (remplacé ici par un alternateur sur Proteus) abaisse la tension
+du secteur et assure l’isolation galvanique avec le circuit basse tension.
+34
+Groupe7
+Figure 4.5– Alternateur équivalent.
+Bloc de redressement
+Le redressement est assuré par unpont de Graetz(quatre diodes) permettant
+unredressement double alternance. Ce bloc convertit la tension alternative en
+une tension continue pulsée.
+Figure 4.6– Pont de diodes utilisé pour le redressement.
+Bloc de filtrage
+Le filtrage est réalisé par les condensateursC1etC2:
+—C1stocke l’énergie et réduit les ondulations.
+—C2améliore la stabilité en filtrant les résidus d’ondulation.
+Figure 4.7– Condensateurs de filtrage.
+35
+Groupe7
+Bloc de stabilisation
+La stabilisation est assurée par leLM317(utilisé à la place du LM396).
+—D1protège le régulateur contre les inversions de polarité.
+—R1etR2fixent la tension de sortie.
+—RV1permet d’ajuster la tension.
+—D2joue un rôle de protection.
+—C3stabilise la tension en sortie.
+Figure 4.8– Régulateur linéaire LM317.
+Bloc de signalisation
+Ce bloc permet d’indiquer visuellement le bon fonctionnement du circuit :
+—D3 (LED)signale la présence de tension en sortie.
+—R3limite le courant dans la LED.
+Figure 4.9– LED et résistance de signalisation.
+36
+Groupe7
+Ces blocs assurent la conversion d’une tension alternative en une tension continue
+stable, cohérente avec les calculs de dimensionnement.
+4.2.3 SimulationetroutageducircuitimpriméavecProteus/ARES
+Après le dimensionnement et la conception du schéma électrique de l’alimentation
+stabilisée, il est essentiel de passer à la simulation et au routage du circuit afin de garantir
+un montage fonctionnel et optimisé.
+Simulation du schéma avec Proteus
+La simulation a été réalisée dansProteus, en intégrant les valeurs obtenues lors du
+dimensionnement :
+— Tension du secondaire de l’alternateur :Vsec = 18V(théorique)
+— Vérification avec une source disponible au laboratoire :Vsec = 12V
+Cette étape permet de :
+— Vérifier la tension de sortie après régulation.
+— Observer le comportement du circuit en charge et hors charge.
+— Comparer les résultats obtenus avec les valeurs théoriques calculées.
+Dans un premier temps, une simulation a été réalisée avec une tension d’entréethéorique
+de 18 V, correspondant à la valeur obtenue lors du dimensionnement. Cette simulation
+permet de vérifier le comportement général du régulateur et de valider le bon fonctionne-
+ment du montage avant de passer à la tension réelle disponible au laboratoire.
+Figure 4.10– Tension (théorique) délivrée par l’alternateur.
+37
+Groupe7
+Figure 4.11– Tension de sortie maximale du régulateur.
+Figure 4.12– Tension de sortie minimale du régulateur.
+Passons maintenant à la simulation avec une entrée de 12 Vcorrespondant à
+la tension réellement disponible au laboratoire. Cette étape permet de vérifier la stabilité
+du régulateur avec le matériel concret qui sera utilisé tout au long du projet.
+38
+Groupe7
+Figure 4.13– Tension (12V) délivrée par l’alternateur.
+Figure 4.14– Tension de sortie maximale du régulateur.
+39
+Groupe7
+Figure 4.15– Tension de sortie minimale du régulateur.
+Analyse des résultats de simulation :
+Les simulations réalisées avec une tension d’alimentation théorique de 18 V et une
+tension réelle de 12 V (issue du transformateur 220/12 V disponible au laboratoire)
+montrent un fonctionnement satisfaisant du régulateur.
+Pour une entrée de 18 V, la tension de sortie varie entre5,39 Vet16,6 V, tandis
+qu’avec une entrée de 12 V, elle s’établit entre5,27 Vet13,5 V.
+Dans les deux cas, les valeurs obtenues respectent le cahier des charges — la tension
+de sortie devant être comprise entre5 V et 15 V— confirmant ainsi la cohérence
+et la justesse du modèle de simulation.
+.
+Routage et conception du PCB avec ARES
+Après vérification du schéma, le routage du circuit a été réalisé dans ARES, intégré à
+Proteus.
+Les points principaux pris en comptes ont :
+—Dimensions du PCB:120mm×75mmpour optimiser l’espace et réduire les coûts.
+—Dissipateurthermiquedurégulateur:zonedégagéede5cm×5cmpourLM396/LM317
+afin d’assurer une bonne circulation d’air.
+—Pistes du PCB: Épaisseur adaptée pour supporter le courant tout en restant
+compatible avec le fraisage disponible au laboratoire.
+—Pins d’entrée et sortie:placés de manière à faciliter la connexion avec le trans-
+formateur et les charges.
+40
+Groupe7
+Figure 4.16– Routage du PCB réalisé dans ARES,prêt pour fabrication.
+Résumé et observations
+La simulation dans Proteus permet de confirmer que le régulateur fournit la tension
+attendue, que ce soit avec le transformateur disponible au laboratoire ou avec la valeur
+théorique calculée.
+Le routage dans ARES assure une implantation pratique et sécurisée, avec une circu-
+lation d’air adéquate et une optimisation des pistes et des composants.
+4.2.4 Modèle 3D et Schéma de dimensions
+Proteus/ARES permet d’obtenir une vue 3D du PCB qui facilite la vérification de
+l’implantation mécanique et de l’ergonomie (emplacement des borniers, dégagement
+pour dissipateur, fixation, etc.).
+La figure ci-dessous présente la maquette 3D exportée depuis ARES (capture
+d’écran). Cette vue 3D est fournie à titre informatif et n’est pas exigée par le cahier
+des charges.
+41
+Groupe7
+Figure 4.17– Vue 3D du PCB exportée depuis ARES.
+Schéma de dimensions
+La figure ci-dessous présente un résumé complet des dimensions du PCB et des zones
+critiques pour le montage des composants.
+Figure 4.18– Résumé des dimensions du PCB et des zones réservées pour les compo-
+sants.
+42
+Conclusion
+Ce travail a permis deconverger d’une spécification fonctionnelle vers un en-
+semble cohérent de modèles et de choix techniques. Sur le plan mécanique, les
+schémas d’architecture et la décomposition en classes d’équivalence ont clarifié les mouve-
+ments et les liaisons. Lacinématique directe et inversea été formulée explicitement,
+rendant possible le calcul des configurations pour une pose cible et la prise en compte des
+configurations « coude-haut / coude-bas ». L’étude statiquea fourni des expressions
+analytiques des couples moteurs en fonction des angles et des paramètres géométriques,
+base d’un dimensionnement raisonné.
+Côté électronique, l’alimentation stabilisée linéaireconçue etvalidée par simu-
+lationcouvre la plage 5V–15V. Leroutage PCBsous ARES garantit une mise en
+œuvre pratique (pistes, dissipation, connectique). Les résultats de simulation pour des se-
+condaires 18V (théorique) et 12V (disponible) confirment la robustesse de l’architecture.
+Limites et perspectives.Les principaux axes d’amélioration portent sur :
+— l’intégration d’uncontrôle en boucle fermée(capteurs d’angle/courant) et la
+commande trajectorielle;
+— l’optimisation énergétique (régulateur à découpage pour les étages puissance, gestion
+thermique);
+— lavalidation expérimentalecomplète (étalonnage, enveloppe de travail, carto-
+graphie couples/charges).
+Ces prolongements permettront de passer d’un démonstrateur validé en simulation à un
+prototype instrumenté, apte à des scénarios d’utilisation plus exigeants.
+-Fin-
+43
+Chapitre 5
+annexes
+5.1. Code permettant de déterminerL 1 etL 2
+1
+2import numpy as np
+3
+4# Paramtres du rectangle (espace de travail)
+5x_min_rectangle, x_max_rectangle = 150, 350
+6y_min_rectangle, y_max_rectangle = -200, 0
+7
+8# Fonction pour calculer la couverture de lespace de travail
+9def calculate_circle_coverage(L1, L2):
+10covered_points = 0
+11total_points = 0
+12
+13# Valeurs de theta1 (angle entre 0 et 180)
+14theta1_values = np.linspace(0, np.pi, 500)
+15
+16for theta1 in theta1_values:
+17# Valeurs de theta2 (angle entre 0 et 360)
+18theta2_range_full = np.linspace(0, 2 * np.pi, 100)
+19
+20for theta2 in theta2_range_full:
+21# Calcul des coordonnes du point atteint par le bras
+22x = L1 * np.sin(theta1) + L2 * np.sin(theta1 + theta2)
+23y = L1 * np.cos(theta1) + L2 * np.cos(theta1 + theta2)
+24
+25# Vrifier si le point est dans lespace de travail
+26if x_min_rectangle <= x <= x_max_rectangle and y_min_rectangle <= y <=
+y_max_rectangle:
+27covered_points += 1
+28total_points += 1
+29
+30# Calcul du pourcentage de couverture
+31coverage_ratio = (covered_points / total_points) * 100
+32return coverage_ratio
+33
+34# Optimiser L1 et L2 pour maximiser la couverture
+44
+Groupe7
+35def find_best_L1_L2_circle_coverage():
+36best_L1 = 0
+37best_L2 = 0
+38best_coverage = 0
+39
+40# Balayage de L1 entre 100 et 400 mm
+41for L1 in np.linspace(100, 400, 50):
+42L2 = 350 - L1
+43
+44coverage = calculate_circle_coverage(L1, L2)
+45
+46if coverage > best_coverage:
+47best_coverage = coverage
+48best_L1 = L1
+49best_L2 = L2
+50
+51# Si couverture complte trouve, on arrte
+52if coverage == 100.0:
+53break
+54
+55return best_L1, best_L2, best_coverage
+56
+57# Appel de la fonction pour trouver les meilleures valeurs de L1 et L2
+58best_L1, best_L2, best_coverage = find_best_L1_L2_circle_coverage()
+59
+60# Affichage des rsultats
+61print(f"Meilleur L1 : {best_L1:.2f} mm")
+62print(f"Meilleur L2 : {best_L2:.2f} mm")
+63print(f"Pourcentage de couverture : {best_coverage:.2f}%")
+Listing 5.1 – 3R arm with DLS IK
+5.2. Code de la stimulation visuelle
+1import numpy as np
+2import matplotlib.pyplot as plt
+3from matplotlib.animation import FuncAnimation
+4
+5
+6l1, l2, l3 = 280.0, 60.0, 18.0
+7theta1, theta2, theta3 = np.pi/4, np.pi/4, np.pi/4
+8frq=0.01
+9target = np.array([5.0, 2.0])
+10
+11fig, ax = plt.subplots()
+12max_range = l1 + l2 + l3 + 5
+13ax.set_xlim(0, max_range)
+14ax.set_ylim(0, max_range)
+15ax.set_aspect('equal')
+16ax.grid(True, linestyle='--', alpha=0.6)
+45
+Groupe7
+17
+18line1, = ax.plot([], [],'o-', lw=4, color='royalblue')
+19line2, = ax.plot([], [],'o-', lw=4, color='tomato')
+20line3, = ax.plot([], [],'o-', lw=4, color='limegreen')
+21target_point, = ax.plot([], [],'rx', markersize=8, markeredgewidth=3)
+22
+23arc_line, = ax.plot([], [], color='purple', lw=3)
+24angle_label = ax.text(0,0,'', color='purple', fontsize=12, ha='center',
+va='center')
+25
+26def forward_kinematics(theta1, theta2, theta3, l1, l2, l3):
+27x1 = l1 * np.cos(theta1)
+28y1 = l1 * np.sin(theta1)
+29x2 = x1 + l2 * np.cos(theta1 + theta2)
+30y2 = y1 + l2 * np.sin(theta1 + theta2)
+31x3 = x2 + l3 * np.cos(theta1 + theta2 + theta3)
+32y3 = y2 + l3 * np.sin(theta1 + theta2 + theta3)
+33return (x1, y1), (x2, y2), (x3, y3)
+34
+35def inverse_kinematics_hand(x_target, y_target, thetas, lengths, lr=0.1,
+iterations=10):
+36theta1, theta2, theta3 = thetas
+37l1, l2, l3 = lengths
+38for _ in range(iterations):
+39(x1, y1), (x2, y2), (x3, y3) = forward_kinematics(theta1, theta2, theta3,
+l1, l2, l3)
+40error = np.array([x_target - x3, y_target - y3])
+41if np.linalg.norm(error) < 1e-2:
+42break
+43J = np.array([
+44[-l1*np.sin(theta1) - l2*np.sin(theta1 + theta2) - l3*np.sin(theta1 +
+theta2 + theta3),
+45-l2*np.sin(theta1 + theta2) - l3*np.sin(theta1 + theta2 + theta3),
+46-l3*np.sin(theta1 + theta2 + theta3)],
+47[l1*np.cos(theta1) + l2*np.cos(theta1 + theta2) + l3*np.cos(theta1 +
+theta2 + theta3),
+48l2*np.cos(theta1 + theta2) + l3*np.cos(theta1 + theta2 + theta3),
+49l3*np.cos(theta1 + theta2 + theta3)]
+50])
+51d_theta = lr * J.T @ error
+52d_theta = np.clip(d_theta, -frq, frq)
+53theta1 += d_theta[0]
+54theta2 += d_theta[1]
+55theta3 += d_theta[2]
+56return theta1, theta2, theta3
+57
+58def upper_arm_angle(theta1):
+59return (np.degrees(theta1) - 90)
+60
+61
+62
+46
+Groupe7
+63def on_mouse_move(event):
+64global target
+65if event.xdata is not None and event.ydata is not None:
+66target = np.array([event.xdata, event.ydata])
+67fig.canvas.mpl_connect('motion_notify_event', on_mouse_move)
+68
+69
+70def update(frame):
+71global theta1, theta2, theta3, target
+72
+73# IK
+74theta1, theta2, theta3 = inverse_kinematics_hand(target[0], target[1],
+(theta1, theta2, theta3), (l1, l2, l3))
+75(x1, y1), (x2, y2), (x3, y3) = forward_kinematics(theta1, theta2, theta3, l1,
+l2, l3)
+76
+77
+78line1.set_data([0, x1], [0, y1])
+79line2.set_data([x1, x2], [y1, y2])
+80line3.set_data([x2, x3], [y2, y3])
+81target_point.set_data([target[0]], [target[1]])
+82
+83
+84angle_deg = upper_arm_angle(theta1)
+85
+86
+87radius = l1 / 2
+88start_deg = 90 # vertical
+89end_deg = 90 + angle_deg
+90theta_rad = np.linspace(np.radians(start_deg), np.radians(end_deg), 350)
+91x_arc = radius * np.cos(theta_rad)
+92y_arc = radius * np.sin(theta_rad)
+93arc_line.set_data(x_arc, y_arc)
+94
+95
+96mid_angle_rad = np.radians(start_deg + angle_deg/2)
+97label_radius = radius * 1.2
+98angle_label.set_position((label_radius*np.cos(mid_angle_rad),
+label_radius*np.sin(mid_angle_rad)))
+99angle_label.set_text(f"{abs(angle_deg):.1f}")
+100
+101return line1, line2, line3, target_point, arc_line, angle_label
+102
+103ani = FuncAnimation(fig, update, interval=30, blit=False)
+104plt.show()
+Listing 5.2 – 3R arm with DLS IK
+47
